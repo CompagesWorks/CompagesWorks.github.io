@@ -2,6 +2,7 @@ const projects = {
   mosaic: {
     name: 'MOSAIC',
     logo: 'projects/mosaic/logo.png',
+    bg: '#111611',
     repo: 'https://github.com/FIREXDF/MOSAIC',
     images: [1, 2, 3, 4, 5, 6, 7].map(n => `projects/mosaic/images/${n}.webp`),
     changelog: [

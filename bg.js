@@ -20,7 +20,7 @@ await noise.decode();
 const rays = new ShaderMount(bg, godRaysFragmentShader, {
   u_colors: [accent, '#c6ff94', '#ffffff'].map(getShaderColorFromString),
   u_colorsCount: 3,
-  u_colorBack: getShaderColorFromString('#000000'),
+  u_colorBack: getShaderColorFromString(getComputedStyle(root).getPropertyValue('--bg').trim()),
   u_colorBloom: getShaderColorFromString(accent),
   u_bloom: 0.37,
   u_density: 0.16,

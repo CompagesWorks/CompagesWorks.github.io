@@ -116,7 +116,7 @@
     .filters [aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
   </style>
   <script>window.revealed = 'onpagereveal' in window && new Promise(done => addEventListener('pagereveal', e => done(e.viewTransition?.ready.catch(() => {})), { once: true }));</script>
-  <script type="module" src="bg.js?v=2"></script>
+  <script type="module" src="bg.js?v=3"></script>
 </head>
 <body>
   <div class="rays" aria-hidden="true"></div>
@@ -190,6 +190,7 @@
     const list = log ? 'changelog' : 'blog';
     const entries = (log ? p?.changelog : p?.posts) || [];
     const post = entries.find(post => post.slug === slug);
+    if (p?.bg && (post || params.has(list))) document.documentElement.style.setProperty('--bg', p.bg);
     const cards = root => {
       let card;
       [...root.children].forEach(el => {
