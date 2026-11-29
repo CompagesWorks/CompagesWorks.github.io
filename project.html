@@ -190,7 +190,7 @@
     const list = log ? 'changelog' : 'blog';
     const entries = (log ? p?.changelog : p?.posts) || [];
     const post = entries.find(post => post.slug === slug);
-    if (p?.bg && (post || params.has(list))) document.documentElement.style.setProperty('--bg', p.bg);
+    if (p?.bg && post) document.documentElement.style.setProperty('--bg', p.bg);
     const cards = root => {
       let card;
       [...root.children].forEach(el => {
