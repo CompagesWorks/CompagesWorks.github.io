@@ -26,6 +26,7 @@ const projects = {
       { slug: 'electron', title: 'How MOSAIC is built', summary: 'The two halves of the app, and what happens between a click and a folder moving on your disk.', cover: 'projects/mosaic/images/9.webp', tags: ['Explanation'] },
       { slug: 'what-mosaic-sends', title: 'What MOSAIC sends', summary: 'Crash reports, Discord status, update checks, and what stays on your PC.', cover: 'projects/mosaic/images/8.webp', tags: ['Explanation'] },
     ],
+    blog: [],
   },
   tessera: {
     name: 'Tessera',

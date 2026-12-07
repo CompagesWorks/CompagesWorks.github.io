@@ -13,6 +13,7 @@
   <link rel="icon" href="https://github.com/CompagesWorks.png">
   <link rel="expect" href="#hero" blocking="render">
   <script src="projects/projects.js"></script>
+  <script src="projects/blog.js"></script>
   <link rel="stylesheet" href="style.css?v=10">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <style>
@@ -129,7 +130,7 @@
     const slug = params.get('post');
     const main = document.querySelector('main');
     const nav = document.querySelector('.nav');
-    const md = path => Promise.all([fetch(path).then(r => r.ok ? r.text() : ''), import('https://cdn.jsdelivr.net/npm/marked@12.0.2/lib/marked.esm.js')])
+    const md = path => Promise.all([fetch(path).then(r => r.ok ? r.text() : '').then(t => t.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '')), import('https://cdn.jsdelivr.net/npm/marked@12.0.2/lib/marked.esm.js')])
       .then(([text, { marked }]) => `<div class="md">${marked.parse(text)}</div>`);
 
     const viewer = document.querySelector('.viewer');
@@ -186,9 +187,11 @@
     const dir = id ? `projects/${id}/` : 'blog/';
     const page = id ? `project.html?p=${id}` : './';
     const base = id ? `${page}&` : 'project.html?';
-    const log = id && params.has('changelog');
-    const list = log ? 'changelog' : 'blog';
-    const entries = (log ? p?.changelog : p?.posts) || [];
+    const kind = id && ['changelog', 'news'].find(k => params.has(k));
+    const log = kind === 'changelog';
+    const list = kind || 'blog';
+    const key = { changelog: 'changelog', news: 'blog' }[kind] || 'posts';
+    const entries = p?.[key] || [];
     const post = entries.find(post => post.slug === slug);
     if (p?.bg && post) document.documentElement.style.setProperty('--bg', p.bg);
     const cards = root => {
@@ -263,13 +266,13 @@
       });
     });
 
-    if (!p || (!id && !params.has('blog') && !post) || (log && !entries.length)) {
+    if (!p || (!id && !params.has('blog') && !post) || (log && !entries.length) || (kind && !p[key])) {
       location.replace('./');
     } else if (post) {
       document.documentElement.classList.add('plain');
       document.title = `${post.title} · ${p.name}`;
       nav.href = `${base}${list}`;
-      md(`${dir}${log ? 'changelog' : 'posts'}/${slug}.md`).then(html => {
+      md(`${dir}${key}/${slug}.md`).then(html => {
         main.innerHTML = (post.cover ? `<img class="hero" src="${post.cover}" alt="">` : '') + tags(post.tags) + html;
         if (log) {
           main.classList.add('wide');
@@ -277,7 +280,7 @@
         }
       });
     } else if (params.has(list)) {
-      const title = log ? `${p.name} changelog` : id ? `How ${p.name} works` : `${p.name} blog`;
+      const title = log ? `${p.name} changelog` : kind ? `${p.name} blog` : id ? `How ${p.name} works` : `${p.name} blog`;
       const all = [...new Set(entries.flatMap(post => post.tags || []))];
       document.title = title;
       main.classList.toggle('log', log);
@@ -285,7 +288,7 @@
       main.innerHTML = `<h1>${title}</h1>` + (all.length > 1
         ? `<div class="filters" role="group" aria-label="Filter by tag"><button class="pill" type="button" data-tag="" aria-pressed="true">All</button>${all.map(tag => `<button class="pill" type="button" data-tag="${tag}" aria-pressed="false">${tag}</button>`).join('')}</div>`
         : '') + (entries.length
-        ? `<section class="posts">${entries.map(post => `<a href="${base}${log ? 'changelog&' : ''}post=${post.slug}" data-tags="${(post.tags || []).join('|')}"><img src="${post.cover || p.logo}"${post.cover ? '' : ' class="logo"'} alt="">${tags(post.tags)}<strong>${post.title}</strong><span>${post.summary || ''}</span></a>`).join('')}</section>`
+        ? `<section class="posts">${entries.map(post => `<a href="${base}${kind ? `${kind}&` : ''}post=${post.slug}" data-tags="${(post.tags || []).join('|')}"><img src="${post.cover || p.logo}"${post.cover ? '' : ' class="logo"'} alt="">${tags(post.tags)}<strong>${post.title}</strong><span>${post.summary || ''}</span></a>`).join('')}</section>`
         : '<p class="empty">No posts yet.</p>');
     } else {
       document.title = `${p.name} · Compages Works`;
@@ -293,7 +296,7 @@
       md(`${dir}about.md`).then(html => main.insertAdjacentHTML('beforeend', (p.images.length
         ? `<div class="split">${html}<section class="gallery" aria-label="Images">${p.images.map(src => `<a href="${src}"><img src="${src}" alt=""></a>`).join('')}</section></div>`
         : html)
-        + `<div class="actions">${p.posts.length ? `<a class="pill button primary" href="${page}&blog">Learn more about how ${p.name} works</a>` : ''}<a class="pill button" href="${p.repo}">GitHub</a>${p.changelog?.length ? `<a class="pill button" href="${page}&changelog">Changelog</a>` : ''}</div>`));
+        + `<div class="actions">${p.posts.length ? `<a class="pill button primary" href="${page}&blog">Learn more about how ${p.name} works</a>` : ''}<a class="pill button" href="${p.repo}">GitHub</a>${p.blog ? `<a class="pill button" href="${page}&news">Blog</a>` : ''}${p.changelog?.length ? `<a class="pill button" href="${page}&changelog">Changelog</a>` : ''}</div>`));
     }
   </script>
 </body>
