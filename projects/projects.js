@@ -6,6 +6,7 @@ const projects = {
     repo: 'https://github.com/FIREXDF/MOSAIC',
     images: [1, 2, 3, 4, 5, 6, 7].map(n => `projects/mosaic/images/${n}.webp`),
     changelog: [
+      { slug: 'v4.2.2-beta.1', title: '4.2.2-beta.1', summary: 'December 19, 2026', tags: ['Beta'] },
       { slug: 'v4.2.0', title: 'MOSAIC 4.2.0', summary: 'November 2026', cover: 'projects/mosaic/changelog/v4.2.0/cover.webp', tags: ['Stable'] },
       { slug: 'v4.2.0-beta.3', title: '4.2.0-beta.3', summary: 'November 15, 2026', tags: ['Beta'] },
       { slug: 'v4.2.0-beta.2', title: '4.2.0-beta.2', summary: 'November 11, 2026', tags: ['Beta'] },
